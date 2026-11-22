@@ -351,3 +351,20 @@ Paired, seeds averaged (il_ppo_rr: 1 seed), 95 % cluster bootstrap, test n=8 / t
   encoder subset counts; Table IV columns reordered to match V/VI; channel rate renamed C_i; appendix (encoders, obs,
   controller, search/R3, stream/live learners, statistics); refs added (Salsify, VMAF, Agarwal 2021, FFmpeg scdet).
   Backup: /scratch1/pbanga/tmp/final_report_pre_review3.tex. Deck v17 (p1-live, y3-results) + script updated.
+
+## 2026-11-22 — Fourth review (final-submission handover) applied
+
+Source: `Video_Encoder_Final_Submission_Handover.pdf` (S01–S14). User: "no need for writing github repo in the paper. rest fixes go ahead". No runs; saved-data checks only.
+
+- **S01** Removed the score→% bits conversion (abstract, §V-B, slide y3, script). Score gains are penalized-objective gains, not bitrate savings.
+- **S02** Decomposition from saved rows (`tools/review_saved_analyses.py` §5): R3 − controller on test, x264 / x265: ΔPSNR_B +0.010 (n.s.) / +0.088*, penalty −0.057* / −0.075*; ΔPSNR_B = quality at bits +0.064* / +0.151* plus spend term −0.055* / −0.063*. "Mainly by overspending less" now x264 only; x265 about half and half.
+- **S03** Populations: 60 flat GOPs (14 clips; QP-50 YUV PSNR > 45 dB on either encoder, Aayush 11-09, `data/v1/320x180/rd/flat_gops.csv`) explain 625/152/265 → 590/140/252 GOPs, 66/16/27 → 64/15/26 clips; test labels scored 199/49/4. test2 930 → 860 GOPs, 93 → 88 clips.
+- **S04** "+0.04 from k=2 to k=5" corrected to +0.03 (x264 −0.034 in the appendix).
+- **S05 (finding)** R3's code path (`repo-pavneet/rclib/env.py`) uses `info["an"]` cut/flash/fade flags computed over the whole GOP (`features.detect_cuts`: flash rejection looks at t+1, t+2; the fade flag back-fills after a 4-frame run). On test at k=5, 170 of 7,560 decision steps (2.3%, 36 of 252 GOPs, almost all fades) see a flag that depends on up to 4 frames past the window. The controller uses first-pass costs only. Our newer `rclib/env.py` has `causal_flags` but R3 did not run with it. Not re-evaluated (needs R3 inference runs). The paper states this; the claim "scene-cut flags use only visible frames" was removed. The paper's detector description was also wrong: policies see the rclib detector (colour histogram + motion/first-pass spike + flash/fade), and the luma-histogram + scdet detectors only proposed candidates for labelling.
+- **S06** Native ABR+VBV command checked in `p2_data/scripts/baselines_v1.py`: no --qp/--ipratio/qpfile, `--bitrate = --vbv-maxrate = B·fps/30`, `--vbv-bufsize = B`, `--rc-lookahead k`. Documentation fixed; the baseline itself is valid.
+- **S07** PID: no derivative term. Bits = slice (VCL) bits; curve points sorted, no monotonic fit. Repo pointer removed (user).
+- **S08/S09** Stall → sender-queue overflow proxy in the intro, results, conclusion, slides a3/p2 and script; the clock does not advance by stall seconds. "Saves no delay" → "little reduction in future-frame access" (results, discussion, slide h4).
+- **S10** Intervals are over clips, not source groups (26 test clips from 13 groups; tos 8, ed 7). With source groups resampled: R3 − controller +0.067 [+0.026, +0.121]* / +0.163 [+0.106, +0.267]*; x264 S2−S5 and x265 S29−S5 lose significance; k upper bounds up to +0.065.
+- **S11** VMAF spec in the appendix: libvmaf 3.0.0, vmaf_v0.6.1, mean over frames, FFmpeg bicubic upscale, slope = central difference at B·e^±0.05, not clipped, 0 if the PSNR change ≤ 1e-9.
+- **S12/S13** New abstract; "fixed in the proposal" and the A2C/DQN proposal history removed; discussion (c) grammar; hole episodes defined; "Real encoder in the loop" → "Replay consistency" on slide p3.
+- Page limit: trimmed (bibliography scriptsize, shorter limitations, related work, VMAF and replay paragraphs) to 8 pages. Backups: /scratch1/pbanga/tmp/final_report_pre_review4.tex, PRESENTATION_SCRIPT_pre_review4.md. Deck v18.

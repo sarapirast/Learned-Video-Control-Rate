@@ -54,3 +54,26 @@ Local slope at the budget (dB per +1 % bits), test (GOP, level) n 1008: median 0
 - x265 train: 86 of 2360 (GOP, level) episodes
 - x265 val: 10 of 560 (GOP, level) episodes
 - x265 test: 14 of 1008 (GOP, level) episodes
+
+## Source-group clusters and score decomposition (test)
+
+### x264: R3 - controller, test, hole excluded (n 993, 26 clips, 13 source groups)
+- score S: clip clusters +0.067 [+0.026, +0.107] *; group clusters +0.067 [+0.026, +0.121] *
+- Delta PSNR_B: clip clusters +0.010 [-0.024, +0.042]; group clusters +0.010 [-0.013, +0.039]
+- overspend penalty: clip clusters -0.057 [-0.083, -0.036] *; group clusters -0.057 [-0.095, -0.034] *
+- quality at the bits spent: clip clusters +0.064 [+0.046, +0.084] *; group clusters +0.064 [+0.045, +0.083] *
+- spend term (Delta PSNR_B - A): clip clusters -0.055 [-0.076, -0.034] *; group clusters -0.055 [-0.067, -0.029] *
+- controller S(k2) - S(k5), hole included: clip -0.034 [-0.060, -0.010] *; group -0.034 [-0.061, +0.006]
+- controller S(k10) - S(k5), hole included: clip +0.010 [-0.024, +0.049]; group +0.010 [-0.032, +0.059]
+- controller S(k29) - S(k5), hole included: clip +0.003 [-0.033, +0.043]; group +0.003 [-0.037, +0.065]
+
+### x265: R3 - controller, test, hole excluded (n 994, 26 clips, 13 source groups)
+- score S: clip clusters +0.163 [+0.087, +0.243] *; group clusters +0.163 [+0.106, +0.267] *
+- Delta PSNR_B: clip clusters +0.088 [+0.031, +0.157] *; group clusters +0.088 [+0.048, +0.160] *
+- overspend penalty: clip clusters -0.075 [-0.102, -0.050] *; group clusters -0.075 [-0.111, -0.047] *
+- quality at the bits spent: clip clusters +0.151 [+0.096, +0.215] *; group clusters +0.151 [+0.114, +0.229] *
+- spend term (Delta PSNR_B - A): clip clusters -0.063 [-0.085, -0.043] *; group clusters -0.063 [-0.078, -0.044] *
+- controller S(k2) - S(k5), hole included: clip -0.074 [-0.114, -0.041] *; group -0.074 [-0.132, -0.045] *
+- controller S(k10) - S(k5), hole included: clip +0.012 [-0.017, +0.041]; group +0.012 [-0.012, +0.049]
+- controller S(k29) - S(k5), hole included: clip -0.036 [-0.074, -0.001] *; group -0.036 [-0.069, +0.005]
+

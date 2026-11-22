@@ -8,6 +8,9 @@ read-only through his report scorer (exp_next/final/report.py, capped curves = t
    (PSNR linear in log bits, as rclib.metrics), median over test (GOP, level); gain / slope = % bits.
 3. Exclusion counts: level-24 hole episodes by split and codec.
 4. R3 per seed and cluster counts on test.
+5. (fourth review) Test intervals resampled by source group (film / shoot / uploader) instead of clip, for the R3
+   primary and the controller k differences; and the R3 - controller score split into Delta PSNR_B and overspend
+   penalty, with Delta PSNR_B further split into quality at the bits spent (A) and the spend term.
 """
 import os
 import sys
@@ -89,6 +92,40 @@ def main():
                     h += int(B > max(cv["bits"]))
             L.append(f"- {enc} {split}: {h} of {n} (GOP, level) episodes")
 
+    L += ["", "## Source-group clusters and score decomposition (test)", ""]
+    man = pd.read_csv("/scratch1/aayushso/ee599/data/v1/320x180/manifest.csv").set_index("clip_id").group
+    for enc in ("x264", "x265"):
+        S = R.Scorer(enc, cap=True)
+        r3 = pd.DataFrame(R.load_r3(enc, "test", S))
+        r3 = r3[~r3.hole]
+        def terms(d):
+            out = []
+            for _, x in d.iterrows():
+                cv, B = S.curve(x.gid), S.inf[x.gid]["budget"][x.level]
+                bits = x.rho * B
+                psnr = x.A + float(R.metrics.psnr_at_bits(cv, bits))
+                dB = psnr - float(R.metrics.psnr_at_bits(cv, B))
+                out.append((dB, dB - x.score, x.A, dB - x.A))
+            return pd.DataFrame(out, columns=["dpsnrB", "pen", "A", "spend"], index=d.index)
+        r3 = pd.concat([r3, terms(r3)], axis=1)
+        r = r3[r3.method == "R3 180k"].groupby(["gid", "level", "clip"])[["score", "dpsnrB", "pen", "A", "spend"]].mean()
+        f = r3[r3.method == "final4"].groupby(["gid", "level", "clip"])[["score", "dpsnrB", "pen", "A", "spend"]].mean()
+        d = (r - f.reindex(r.index)).dropna().reset_index()
+        d["group"] = d["clip"].map(man)
+        L.append(f"### {enc}: R3 - controller, test, hole excluded (n {len(d)}, {d['clip'].nunique()} clips, "
+                 f"{d['group'].nunique()} source groups)")
+        for c, name in (("score", "score S"), ("dpsnrB", "Delta PSNR_B"), ("pen", "overspend penalty"),
+                        ("A", "quality at the bits spent"), ("spend", "spend term (Delta PSNR_B - A)")):
+            L.append(f"- {name}: clip clusters {R.fmt(R.boot(d[c].values, d['clip'].values))}; "
+                     f"group clusters {R.fmt(R.boot(d[c].values, d['group'].values))}")
+        k = pd.DataFrame(R.load_final4_k(enc, "test", S))
+        P = k.pivot_table(index=["gid", "level", "clip"], columns="k", values="score").reset_index()
+        P["group"] = P["clip"].map(man)
+        for kk in (2, 10, 29):
+            dd = (P[kk] - P[5]).values
+            L.append(f"- controller S(k{kk}) - S(k5), hole included: clip {R.fmt(R.boot(dd, P['clip'].values))}; "
+                     f"group {R.fmt(R.boot(dd, P['group'].values))}")
+        L.append("")
     print("\n".join(L))
 
 
