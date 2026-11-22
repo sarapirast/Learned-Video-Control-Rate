@@ -327,3 +327,27 @@ Paired, seeds averaged (il_ppo_rr: 1 seed), 95 % cluster bootstrap, test n=8 / t
 ## 2026-11-20 — Aayush 5cb8ad6 into the paper
 - R3 share of the search's gain at k=5 (capped, hole included): 81% / 79% (x265 was 78%; exact 78.6%).
 - PID row of Table III replaced by Sara's Part 4 (rule B re-tuned on val, margin matched on val), luma per Aayush's pid_retuned_luma.md: +0.21 to +0.26* / +0.24 to +0.27*. Footnote † updated. Presentation script PID numbers updated; deck slide s4-pid still shows the old numbers (deck sources were in a cleared scratchpad).
+
+## 2026-11-22 — fixes from the two external paper reviews
+- Fig. 1 (test2 k-curve) regenerated from Aayush's report_pack/scripts/make_figures.py (patched copy in scratchpad): no personal name or "final4"; dotted line labelled "best integer constant QP that fits (hindsight)" (it is cqp_best, the lowest whole QP that fits B; the metric's 0 is the curve read at exactly B). Old figure: /scratch1/pbanga/tmp/fig2_test2_kcurve_pre_review.png.
+- Table IV used the D39 vbv2/MPC while Table V used the wide re-tune -> Table IV now uses vbv2w/mpcw (baselines2_wide.pkl). Differences now equal Table V. Headroom recomputed vs vbv2w: oracle gap 1.8-1.9 (AR1) / 2.7-2.9 (LTE); il_ppo closes 24-35% / 9-11%. Stalls vs vbv2w: AR(1) 1.5 vs 2.6% (x265), 13 vs 26% of streams stalling; LTE about equal (4.7 vs 4.6, 6.1 vs 5.8).
+- Table I R3 x265 share 78 -> 79. Detector formula fixed (min(K+2, T-1-t) with flash rejection). Table III footnote: RL = x264 BC->PPO, x265 PPO (explains why rows don't add up).
+- Wording: ceiling -> best plan found; ties/matches -> no significant difference; "all of lookahead's value" -> almost all, MB-tree/CU-tree and AQ off; two clip sets; budget-penalized score; 2 s content lookahead in live; VMAF = 180p upscaled. Section III renamed "Problem Formulation and Methods". Course-process phrases removed.
+- Deck (v16) and PRESENTATION_SCRIPT.md updated to match. Backup of the paper: /scratch1/pbanga/tmp/final_report_pre_review_fixes.tex.
+
+## 2026-11-22 (later) — third review ("no long runs") and saved-result analyses; paper now 8 pages + appendix
+- tools/review_saved_analyses.py -> results/v1/review_saved_analyses.md (Aayush's stored rows, read-only, capped curves):
+  controller S(10)-S(5) +0.010 [-0.023,+0.049] / +0.012 [-0.017,+0.041], S(29)-S(5) +0.003 / -0.036* (x264/x265, test);
+  median curve slope at the budget 0.045 dB per 1 % bits -> R3 gain ~1.5 / 3.7 % bits (test), 1.0 / 4.3 % (test2);
+  per-seed R3 gains; 26 test / 88 test2 clusters; hole counts by split.
+- Found: the paper said 0.17 dB/% "is about the slope"; provenance (Aayush metrics.py, msg 11-09) is 2x an assumed
+  6 dB/doubling; measured slope is 0.045, so the penalty is ~4x what bits buy. Text corrected.
+- From code: live "stall" = sender-queue overflow (no receiver model, end backlog <= 1 s unpenalized); channel AR(1)
+  stationary, innovation sd 0.3, rescaled to mean 1 per stream; traces split by recording; R3 bit cap is prediction-based
+  (controller's fcap floor), distinct from the dropped shield; oracle not provably optimal; per-GOP protocol file
+  written 11-14 (test pass 11-16), test2 PREREG frozen 11-17. Shift ablation: R3 - (controller + shift) +0.074* x265 test,
+  +0.037* / +0.053* test2.
+- Paper: new abstract; metric/budget/cap/history/detector/live-queue wording; exploratory labels; CI conditioning;
+  encoder subset counts; Table IV columns reordered to match V/VI; channel rate renamed C_i; appendix (encoders, obs,
+  controller, search/R3, stream/live learners, statistics); refs added (Salsify, VMAF, Agarwal 2021, FFmpeg scdet).
+  Backup: /scratch1/pbanga/tmp/final_report_pre_review3.tex. Deck v17 (p1-live, y3-results) + script updated.
