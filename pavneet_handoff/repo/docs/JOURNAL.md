@@ -368,3 +368,11 @@ Source: `Video_Encoder_Final_Submission_Handover.pdf` (S01–S14). User: "no nee
 - **S11** VMAF spec in the appendix: libvmaf 3.0.0, vmaf_v0.6.1, mean over frames, FFmpeg bicubic upscale, slope = central difference at B·e^±0.05, not clipped, 0 if the PSNR change ≤ 1e-9.
 - **S12/S13** New abstract; "fixed in the proposal" and the A2C/DQN proposal history removed; discussion (c) grammar; hole episodes defined; "Real encoder in the loop" → "Replay consistency" on slide p3.
 - Page limit: trimmed (bibliography scriptsize, shorter limitations, related work, VMAF and replay paragraphs) to 8 pages. Backups: /scratch1/pbanga/tmp/final_report_pre_review4.tex, PRESENTATION_SCRIPT_pre_review4.md. Deck v18.
+
+## 2026-11-22 — R3 re-evaluated with visible-frame scene flags (job 14470822)
+
+`tools/r3_causal_flags.sbatch` (user: "yes"), x264 22 min / x265 60 min, COMPLETED. `tools/r3_causal_flags_eval.py` rebuilds cut/flash/fade from frames 0..t+k (`tools/causal_scene_flags.py`; the full-GOP rebuild equals the stored flags on all 982 v1 GOPs per encoder; on test2 it differs on 2 of 887 GOPs, so only truncation-changed flags are replaced). Parity (3 test GOPs, stored flags through the patched path): 36/36 equal on both encoders. Report `results/v1/r3_causal_flags/report.md` (`tools/r3_causal_flags_report.py`, Aayush's Scorer(cap=True), hole excluded, clip bootstrap):
+- R3 causal − stored, test: x264 +0.003 [+0.001, +0.005]*, x265 +0.003 [−0.001, +0.008]; test2 +0.001 [−0.000, +0.002] / +0.002 [+0.001, +0.004]*.
+- R3 causal − controller, test: +0.070 [+0.024, +0.110]* / +0.166 [+0.091, +0.246]* (stored +0.067 / +0.163 reproduced).
+- Identical QP plans: test 2697 / 2664 of 3024; test2 9517 / 9529 of 10320.
+The future context in the flags did not help R3. Paper: data paragraph + appendix give the re-evaluation; the "no strict causality claim" clause removed from the conclusion; stored rows stay the reported ones. Slide h2 and script updated (deck v19). Still 8 pages.
