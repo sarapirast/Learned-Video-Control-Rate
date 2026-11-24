@@ -376,3 +376,16 @@ Source: `Video_Encoder_Final_Submission_Handover.pdf` (S01–S14). User: "no nee
 - R3 causal − controller, test: +0.070 [+0.024, +0.110]* / +0.166 [+0.091, +0.246]* (stored +0.067 / +0.163 reproduced).
 - Identical QP plans: test 2697 / 2664 of 3024; test2 9517 / 9529 of 10320.
 The future context in the flags did not help R3. Paper: data paragraph + appendix give the re-evaluation; the "no strict causality claim" clause removed from the conclusion; stored rows stay the reported ones. Slide h2 and script updated (deck v19). Still 8 pages.
+
+## 2026-11-23 — Deck v21: explainer slides, scene-flag issue dropped from the talk
+- Added 7 slides (29 total): video encoding (real BBB frames), QP vs bits at QP 22/44 (x264, our settings: 38 KB / 43.2 dB vs 4 KB / 28.9 dB per GOP), rate control with lookahead (diagram), one episode as an MDP (diagram), per-GOP baselines table, RL/imitation algorithms table (BC, DAgger, PPO, CQL, Lagrangian/PID), live-channel diagram + live controllers table.
+- h2 reframed as "Realistic budgets, one pre-registered test" (no leak wording); p1 "leak we fixed" column replaced by channel/queue/budget cards; methods named on slides now get a one-line explanation (MuZero, BOLA/MPC/Pensieve, VMAF, flash rejection, critic warm-up).
+- docs/PRESENTATION_SCRIPT.md regenerated from slide notes (~26 min). Backup: /scratch1/pbanga/tmp/PRESENTATION_SCRIPT_pre_explainers.md.
+- Paper unchanged: it still discloses the R3 scene-flag issue and the visible-flag re-run (data paragraph, appendix feature audit, methods line).
+- v22: slides 27–30 rewritten as explained tables (check / result / meaning; condition / evidence / why); synthesis split into 'Where RL helped' and 'Where a tuned rule was enough'; conclusion as three question → answer rows. 30 slides, ~28 min.
+
+## 2026-11-24 — Ahhana's lookahead review applied (paper still 8 pages)
+- Verified against origin/p1-fast-backend @ ec98ba6 (experiments/p1/REPORT_SECTION.md): x265 k0/k29 test2 post-hoc +0.166* / +0.098*; x264 k2 3-seed +0.035 n.s.; one seed at x264 k2/k10 and R2c k5; R3−BC k29 val +0.041 n.s.; R3 k5 s3–5 retrains bit-identical.
+- Paper: dropped "by most at k=0" ordering claim; test2 k0/k29 numbers (x264 pre-registered, x265 post-hoc); limitation updated; Fig. kcurve caption one-seed note; R2c k=5 one-seed markers; "PPO adds little or nothing" at large k; "recipe chosen on validation, test2 is the clean check"; fast-backend sentence in appendix.
+- Trims to stay at 8 pages: scene-flag disclosure condensed to one sentence; dropped redundant protocol sentences and the appendix preface; kcurve plot 4.6→4.2 cm. Backup: /scratch1/pbanga/tmp/final_report_pre_ahhana.tex.
+- Slide y3 notes and script: removed the k=0 ordering claim, added the x265 post-hoc and validation caveat (deck v24).
